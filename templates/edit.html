@@ -1,41 +1,89 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Expense</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Edit Transaction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Edit Expense</h1>
-    <p>Update your expense details.</p>
+    <h1>Edit Transaction</h1>
+    <p>Update your income or expense details.</p>
 
     <div class="expense-form">
 
         <form method="POST" action="/edit/{{ expense.id }}">
 
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label>Transaction Name</label>
+
             <input type="text" name="name"
-                   value="{{ expense.name }}" required>
+                   value="{{ expense.name }}"
+                   maxlength="100" required>
+
+            <label>Amount (₹)</label>
 
             <input type="number" name="amount"
                    value="{{ expense.amount }}"
-                   min="0.01" step="0.01" required>
+                   min="0.01" max="9999999999.99"
+                   step="0.01" required>
 
-            <input type="text" name="category"
-                   value="{{ expense.category }}" required>
+            <label>Transaction Type</label>
+
+            <select name="transaction_type" required>
+
+                <option value="Expense"
+                    {% if expense.transaction_type|default('Expense')|lower == 'expense' %}selected{% endif %}>
+                    Expense
+                </option>
+
+                <option value="Income"
+                    {% if expense.transaction_type|default('Expense')|lower == 'income' %}selected{% endif %}>
+                    Income
+                </option>
+
+            </select>
+
+            <label>Category</label>
+
+            <select name="category" required>
+
+                {% for cat in ["Food", "Travel", "Shopping",
+                "Education", "Salary", "Freelance",
+                "Business", "Other"] %}
+
+                <option value="{{ cat }}"
+                    {% if expense.category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Date</label>
 
             <input type="date" name="date"
                    value="{{ expense.date }}" required>
 
-            <button type="submit">Update Expense</button>
+            <button type="submit">
+                Update Transaction
+            </button>
 
         </form>
 
         <br>
 
-        <a href="/">Back to Home</a>
+        <a href="/" class="reset-btn">
+            Back to Dashboard
+        </a>
 
     </div>
 

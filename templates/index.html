@@ -3,25 +3,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Expense Tracker</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Personal Finance Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #0f172a;
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .summary-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .summary-card h2 {
+            font-size: 25px;
+        }
+
+        .income {
+            color: #16a34a;
+        }
+
+        .expense {
+            color: #dc2626;
+        }
+
+        .balance {
+            color: #2563eb;
+        }
+
+        .message {
+            padding: 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Personal Expense Tracker</h1>
-    <p>Track and manage your daily expenses.</p>
+    <div class="user-bar">
+
+        <strong>
+            Welcome, {{ current_user.username }}
+        </strong>
+
+        <form method="POST" action="/logout">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+    <h1>Personal Finance Tracker</h1>
+
+    <p>Track your income, expenses and savings.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="summary-container">
+
+        <div class="summary-card">
+            <h3>Total Income</h3>
+            <h2 class="income">
+                ₹{{ "%.2f"|format(total_income|default(0)) }}
+            </h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Total Expenses</h3>
+            <h2 class="expense">
+                ₹{{ "%.2f"|format(total_expenses|default(total|default(0))) }}
+            </h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Balance</h3>
+            <h2 class="balance">
+                ₹{{ "%.2f"|format(balance|default(0)) }}
+            </h2>
+        </div>
+
+    </div>
 
     <div class="expense-form">
-        <h2>Add Expense</h2>
+
+        <h2>Add Transaction</h2>
 
         <form method="POST" action="/add">
 
-            <input type="text" name="name"
-                   placeholder="Expense Name" required>
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
 
-            <input type="number" name="amount"
+            <input type="text"
+                   name="name"
+                   placeholder="Transaction Name"
+                   maxlength="100"
+                   required>
+
+            <input type="number"
+                   name="amount"
                    placeholder="Amount (₹)"
-                   min="0.01" step="0.01" required>
+                   min="0.01"
+                   step="0.01"
+                   required>
+
+            <select name="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
 
             <select name="category" required>
                 <option value="">Select Category</option>
@@ -29,40 +157,67 @@
                 <option value="Travel">Travel</option>
                 <option value="Shopping">Shopping</option>
                 <option value="Education">Education</option>
+                <option value="Salary">Salary</option>
                 <option value="Other">Other</option>
             </select>
 
             <input type="date" name="date" required>
 
-            <button type="submit">Add Expense</button>
+            <button type="submit">
+                Add Transaction
+            </button>
 
         </form>
+
     </div>
 
     <div class="expense-history">
 
-        <h2>Expense History</h2>
-<form method="GET" action="/">
-    <select name="category">
-        <option value="">All Categories</option>
-        {% for cat in ["Food", "Travel", "Shopping", "Education", "Other"] %}
-        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
-            {{ cat }}
-        </option>
-        {% endfor %}
-    </select>
-    <input type="date" name="date" value="{{ selected_date }}">
-    <button type="submit">Filter</button>
-    <a href="/" class="reset-btn">Reset Filter</a>
-    <a href="/export" class="export-btn">Download CSV</a>
-    </form>
-        <h3>Total Expenses: ₹{{ "%.2f"|format(total) }}</h3>
+        <h2>Transaction History</h2>
+
+        <form method="GET" action="/">
+
+            <select name="category">
+
+                <option value="">All Categories</option>
+
+                {% for cat in ["Food", "Travel", "Shopping",
+                               "Education", "Salary", "Other"] %}
+
+                <option value="{{ cat }}"
+                    {% if selected_category == cat %}
+                        selected
+                    {% endif %}>
+                    {{ cat }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <input type="date"
+                   name="date"
+                   value="{{ selected_date }}">
+
+            <button type="submit">Filter</button>
+
+            <a href="/" class="reset-btn">
+                Reset Filter
+            </a>
+
+            <a href="/export" class="export-btn">
+                Download CSV
+            </a>
+
+        </form>
 
         <table>
+
             <thead>
                 <tr>
-                    <th>Expense Name</th>
+                    <th>Name</th>
                     <th>Amount</th>
+                    <th>Type</th>
                     <th>Category</th>
                     <th>Date</th>
                     <th>Action</th>
@@ -70,69 +225,129 @@
             </thead>
 
             <tbody>
+
                 {% for expense in expenses %}
+
                 <tr>
+
                     <td>{{ expense.name }}</td>
+
                     <td>₹{{ expense.amount }}</td>
-                    <td>{{ expense.category }}</td>
-                    <td>{{ expense.date }}</td>
+
                     <td>
-    <form method="POST" action="/delete/{{ expense.id }}"
-          onsubmit="return confirm('Delete this expense?');">
-        <button type="submit" class="delete-btn">
-            Delete
-        </button>
-    </form>
-    <a href="/edit/{{ expense.id }}" class="edit-btn">Edit</a>
-</td>
+                        {% if expense.type == "income" %}
+                            <strong class="income">
+                                Income
+                            </strong>
+                        {% else %}
+                            <strong class="expense">
+                                Expense
+                            </strong>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ expense.category }}</td>
+
+                    <td>{{ expense.date }}</td>
+
+                    <td>
+
+                        <form method="POST"
+                              action="/delete/{{ expense.id }}"
+                              onsubmit="return confirm('Delete this transaction?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                        <a href="/edit/{{ expense.id }}"
+                           class="edit-btn">
+                            Edit
+                        </a>
+
+                    </td>
+
                 </tr>
+
                 {% else %}
+
                 <tr>
-                    <td colspan="5">No expenses added yet.</td>
+                    <td colspan="6">
+                        No transactions added yet.
+                    </td>
                 </tr>
+
                 {% endfor %}
+
             </tbody>
+
         </table>
 
     </div>
-<div class="expense-history">
-    <h2>Category-wise Expenses</h2>
 
-    <div style="max-width: 400px; margin: auto;">
-        <canvas id="expenseChart"></canvas>
+    <div class="expense-history">
+
+        <h2>Category-wise Expenses</h2>
+
+        <div style="max-width: 400px; margin: auto;">
+            <canvas id="expenseChart"></canvas>
+        </div>
+
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<script>
-    const categoryData = {{ category_totals | tojson }};
+    <script id="category-data" type="application/json">
+        {{ category_totals | default({}) | tojson }}
+    </script>
 
-    new Chart(document.getElementById("expenseChart"), {
-        type: "doughnut",
-        data: {
-            labels: Object.keys(categoryData),
-            datasets: [{
-                data: Object.values(categoryData),
-                backgroundColor: [
-                    "#4361ee",
-                    "#2ecc71",
-                    "#f39c12",
-                    "#e74c3c",
-                    "#9b59b6",
-                    "#3498db"
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: "bottom"
+    <script>
+
+        const categoryData = JSON.parse(
+            document.getElementById("category-data").textContent
+        );
+
+        new Chart(document.getElementById("expenseChart"), {
+
+            type: "doughnut",
+
+            data: {
+                labels: Object.keys(categoryData),
+
+                datasets: [{
+                    data: Object.values(categoryData),
+
+                    backgroundColor: [
+                        "#4361ee",
+                        "#2ecc71",
+                        "#f39c12",
+                        "#e74c3c",
+                        "#9b59b6",
+                        "#3498db"
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
                 }
             }
-        }
-    });
-</script>
+
+        });
+
+    </script>
+
 </body>
 </html>
