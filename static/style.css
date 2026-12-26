@@ -1,0 +1,158 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f4f8;
+    text-align: center;
+    padding: 50px 20px;
+}
+
+h1 {
+    color: #1e3a8a;
+    font-size: 36px;
+}
+
+p {
+    color: #64748b;
+    font-size: 18px;
+}
+
+.expense-form {
+    background: white;
+    max-width: 420px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #00000015;
+}
+
+h2 {
+    color: #1e3a8a;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+button {
+    background-color: #2563eb;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1e40af;
+}.expense-history {
+    max-width: 900px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+}
+
+.expense-history h2 {
+    color: #1e3a8a;
+}
+
+.expense-history h3 {
+    color: #16a34a;
+    background: #dcfce7;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background-color: #4056db;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:hover td {
+    background-color: #f1f5f9;
+}.delete-btn {
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    width: auto;
+}
+
+.delete-btn:hover {
+    background-color: #dc2626;
+}
+.edit-btn {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.edit-btn:hover {
+    background-color: #1d4ed8;
+}
+.reset-btn {
+    display: block;
+    background-color: #6c757d;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.reset-btn:hover {
+    background-color: #495057;
+}
+.export-btn {
+    display: block;
+    background-color: #198754;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.export-btn:hover {
+    background-color: #146c43;
+}
